@@ -1,0 +1,29 @@
+services:
+  order-db:
+    image: postgres:15
+    container_name: order-db
+    environment:
+      POSTGRES_DB: order_db
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: userpassword
+    ports:
+      - "5435:5432"
+    volumes:
+      - order-pg-data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  order-service:
+    build: .
+    container_name: order-service
+    ports:
+      - "8004:8000"
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=postgres://user:userpassword@order-db:5432/order_db
+    depends_on:
+      - order-db
+    restart: unless-stopped
+
+volumes:
+  order-pg-data:

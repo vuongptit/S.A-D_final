@@ -1,0 +1,450 @@
+openapi: 3.0.3
+info:
+  title: Product Service API
+  version: 1.0.0
+servers:
+  - url: http://localhost:5002
+paths:
+  /api/health:
+    get:
+      summary: Health check
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+  /api/products:
+    get:
+      summary: List products
+      parameters:
+        - name: include_inactive
+          in: query
+          schema:
+            type: boolean
+        - name: category
+          in: query
+          schema:
+            type: integer
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [BOOK, ELECTRONICS, FASHION]
+        - name: keyword
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Product list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProductList"
+    post:
+      summary: Create product
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductCreateRequest"
+      responses:
+        "201":
+          description: Product created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductDetail"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/products/{pk}:
+    get:
+      summary: Get product detail
+      parameters:
+        - name: pk
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Product detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductDetail"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      summary: Update product
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: pk
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductUpdateRequest"
+      responses:
+        "200":
+          description: Product updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductDetail"
+    patch:
+      summary: Partially update product
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: pk
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductUpdateRequest"
+      responses:
+        "200":
+          description: Product updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductDetail"
+    delete:
+      summary: Deactivate product
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: pk
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: No content
+  /api/products/categories:
+    get:
+      summary: List categories
+      parameters:
+        - name: include_inactive
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Category list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+    post:
+      summary: Create category
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryCreateRequest"
+      responses:
+        "201":
+          description: Category created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+  /api/products/images/{pk}/set-primary:
+    post:
+      summary: Set product image as primary
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: pk
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Primary image set
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrimaryImageResponse"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: ok
+        service:
+          type: string
+          example: product-service
+      required: [status, service]
+    ErrorResponse:
+      type: object
+      properties:
+        detail:
+          type: string
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required: [id, name, is_active]
+    CategoryCreateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        is_active:
+          type: boolean
+      required: [name]
+    ProductImage:
+      type: object
+      properties:
+        id:
+          type: integer
+        image_url:
+          type: string
+          format: uri
+        alt_text:
+          type: string
+          nullable: true
+        is_primary:
+          type: boolean
+        sort_order:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+      required: [id, image_url, is_primary, sort_order, created_at]
+    ProductImageCreate:
+      type: object
+      properties:
+        image_url:
+          type: string
+          format: uri
+        alt_text:
+          type: string
+          nullable: true
+        is_primary:
+          type: boolean
+        sort_order:
+          type: integer
+      required: [image_url]
+    PrimaryImage:
+      type: object
+      nullable: true
+      properties:
+        id:
+          type: integer
+        image_url:
+          type: string
+          format: uri
+        alt_text:
+          type: string
+          nullable: true
+    PrimaryImageResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        image_url:
+          type: string
+          format: uri
+        alt_text:
+          type: string
+          nullable: true
+      required: [id, image_url]
+    CategoryBrief:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+      required: [id, name]
+    BookDetail:
+      type: object
+      properties:
+        author:
+          type: string
+        publisher:
+          type: string
+        isbn:
+          type: string
+      required: [author, publisher, isbn]
+    ElectronicsDetail:
+      type: object
+      properties:
+        brand:
+          type: string
+        warranty:
+          type: integer
+      required: [brand, warranty]
+    FashionDetail:
+      type: object
+      properties:
+        size:
+          type: string
+        color:
+          type: string
+      required: [size, color]
+    ProductList:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        price:
+          type: string
+          example: "100.00"
+        stock:
+          type: integer
+        product_type:
+          type: string
+          enum: [BOOK, ELECTRONICS, FASHION]
+        category:
+          $ref: "#/components/schemas/CategoryBrief"
+        primary_image:
+          $ref: "#/components/schemas/PrimaryImage"
+        is_active:
+          type: boolean
+      required: [id, name, price, stock, product_type, category, is_active]
+    ProductDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        price:
+          type: string
+          example: "100.00"
+        stock:
+          type: integer
+        product_type:
+          type: string
+          enum: [BOOK, ELECTRONICS, FASHION]
+        description:
+          type: string
+          nullable: true
+        category:
+          $ref: "#/components/schemas/CategoryBrief"
+        images:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProductImage"
+        primary_image:
+          $ref: "#/components/schemas/PrimaryImage"
+        detail:
+          oneOf:
+            - $ref: "#/components/schemas/BookDetail"
+            - $ref: "#/components/schemas/ElectronicsDetail"
+            - $ref: "#/components/schemas/FashionDetail"
+          nullable: true
+        is_active:
+          type: boolean
+      required:
+        [id, name, price, stock, product_type, category, images, is_active]
+    ProductCreateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        price:
+          type: string
+          example: "100.00"
+        stock:
+          type: integer
+        category:
+          type: integer
+        product_type:
+          type: string
+          enum: [BOOK, ELECTRONICS, FASHION]
+        description:
+          type: string
+          nullable: true
+        is_active:
+          type: boolean
+        images:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProductImageCreate"
+        detail:
+          oneOf:
+            - $ref: "#/components/schemas/BookDetail"
+            - $ref: "#/components/schemas/ElectronicsDetail"
+            - $ref: "#/components/schemas/FashionDetail"
+      required: [name, price, stock, category, product_type, detail]
+    ProductUpdateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        price:
+          type: string
+          example: "100.00"
+        stock:
+          type: integer
+        category:
+          type: integer
+        description:
+          type: string
+          nullable: true
+        is_active:
+          type: boolean
+        detail:
+          oneOf:
+            - $ref: "#/components/schemas/BookDetail"
+            - $ref: "#/components/schemas/ElectronicsDetail"
+            - $ref: "#/components/schemas/FashionDetail"

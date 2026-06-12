@@ -1,0 +1,29 @@
+services:
+  shipping-db:
+    image: postgres:15
+    container_name: shipping-db
+    environment:
+      POSTGRES_DB: shipping_db
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: userpassword
+    ports:
+      - "5438:5432"
+    volumes:
+      - shipping-pg-data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  shipping-service:
+    build: .
+    container_name: shipping-service
+    ports:
+      - "8006:8000"
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=postgres://user:userpassword@shipping-db:5432/shipping_db
+    depends_on:
+      - shipping-db
+    restart: unless-stopped
+
+volumes:
+  shipping-pg-data:

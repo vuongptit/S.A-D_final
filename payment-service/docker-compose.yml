@@ -1,0 +1,29 @@
+services:
+  payment-db:
+    image: postgres:15
+    container_name: payment-db
+    environment:
+      POSTGRES_DB: payment_db
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: userpassword
+    ports:
+      - "5436:5432"
+    volumes:
+      - payment-pg-data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  payment-service:
+    build: .
+    container_name: payment-service
+    ports:
+      - "8005:8000"
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=postgres://user:userpassword@payment-db:5432/payment_db
+    depends_on:
+      - payment-db
+    restart: unless-stopped
+
+volumes:
+  payment-pg-data:

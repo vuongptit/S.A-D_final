@@ -1,0 +1,16 @@
+fastapi
+uvicorn[standard]
+pydantic-settings
+SQLAlchemy
+psycopg[binary]
+requests
+pandas
+numpy
+scikit-learn
+faker
+torch
+faiss-cpu
+sentence-transformers
+neo4j
+joblib
+python-dotenv

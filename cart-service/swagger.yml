@@ -1,0 +1,253 @@
+openapi: 3.0.3
+info:
+  title: Cart Service API
+  version: 1.0.0
+servers:
+  - url: http://localhost:5003
+paths:
+  /api/health:
+    get:
+      summary: Health check
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+  /api/cart:
+    get:
+      summary: Get current user's cart
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Cart detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartResponse"
+  /api/cart/items:
+    post:
+      summary: Add item to cart
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddToCartRequest"
+      responses:
+        "200":
+          description: Cart detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      summary: Clear cart
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Cart detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartResponse"
+  /api/cart/items/{pk}/increase:
+    post:
+      summary: Increase quantity for a cart item
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: pk
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Cart detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/cart/items/{pk}/decrease:
+    post:
+      summary: Decrease quantity for a cart item
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: pk
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Cart detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/cart/items/{pk}:
+    delete:
+      summary: Remove an item from cart
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: pk
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Cart detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CartResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/cart/internal/create:
+    post:
+      summary: Create cart for a user (internal)
+      security:
+        - internalApiKey: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InternalCreateCartRequest"
+      responses:
+        "200":
+          description: Cart created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InternalCreateCartResponse"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    internalApiKey:
+      type: apiKey
+      in: header
+      name: X-Internal-Api-Key
+  schemas:
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: ok
+        service:
+          type: string
+          example: cart-service
+      required: [status, service]
+    ErrorResponse:
+      type: object
+      properties:
+        detail:
+          type: string
+    AddToCartRequest:
+      type: object
+      properties:
+        product_id:
+          type: integer
+        quantity:
+          type: integer
+          default: 1
+      required: [product_id]
+    CartItemResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        product_id:
+          type: integer
+        product_name:
+          type: string
+          nullable: true
+        product_image:
+          type: string
+          nullable: true
+        price:
+          type: string
+          nullable: true
+          example: "10.00"
+        stock:
+          type: integer
+          nullable: true
+        is_active:
+          type: boolean
+        quantity:
+          type: integer
+        subtotal:
+          type: string
+          nullable: true
+          example: "10.00"
+        product_unavailable:
+          type: boolean
+      required: [id, product_id, is_active, quantity, product_unavailable]
+    CartResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        total:
+          type: string
+          example: "0.00"
+        total_items:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CartItemResponse"
+      required: [id, user_id, total, total_items, items]
+    InternalCreateCartRequest:
+      type: object
+      properties:
+        user_id:
+          type: integer
+      required: [user_id]
+    InternalCreateCartResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        is_active:
+          type: boolean
+      required: [id, user_id, is_active]
